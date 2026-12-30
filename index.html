@@ -19,7 +19,7 @@ button{font:800 20px system-ui;background:var(--go);color:#14233a;border:0;borde
 <div id="hud"><span id="pts">0 m</span><span id="cron">00:00</span><span id="moe">0 moedas</span></div>
 <div id="lado"><div id="on"></div></div>
 <div id="login"><h1>Corrida nos Trilhos</h1><input id="nome" placeholder="Nome" maxlength="16"><input id="senha" type="password" placeholder="Senha"><button id="entrar">Entrar</button><p id="erro">Nome novo cria a conta.</p></div>
-<div id="tela" style="display:none"><h1 id="tit">Corrida nos Trilhos</h1><p id="msg">Fuja pelos trilhos e junte moedas.</p><button id="ir">▶ Jogar</button><p id="rec"></p><ol id="top"></ol><p class="aj">← → troca de trilho<br>↑ pula as barreiras baixas vermelhas<br>↓ desliza sob as altas amarelas<br>No celular, deslize o dedo.</p></div>
+<div id="tela" style="display:none"><h1 id="tit">Corrida nos Trilhos</h1><p id="msg">Fuja pelos trilhos e junte moedas.</p><button id="ir">▶ Jogar</button><p id="rec"></p><p id="online">Multiplayer: conectando...</p><ol id="top"></ol><p class="aj">← → troca de trilho<br>↑ pula as barreiras baixas vermelhas<br>↓ desliza sob as altas amarelas<br>No celular, deslize o dedo.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -71,6 +71,7 @@ tronco.rotation.x=sl?.95:-.22;tronco.rotation.y=sl||ar?0:Math.sin(f)*.14;Q.posit
 P.rotation.z=(P.position.x-(faixa-1)*2.5)*.12}
 let obs=[],moedas=[],faixa=1,y=0,vy=0,desl=0,dist=0,n=0,vel=0,vivo=false,prox=0,t=0;
 const ouro=mat(0xffc233,{metalness:.8,roughness:.25,emissive:0x553300}),gm=new T.CylinderGeometry(.3,.3,.08,24);
+const face=mat(0xffffff,{roughness:.35,metalness:.4,emissive:0x332200,map:tex(128,128,g=>{g.translate(64,64);g.rotate(-Math.PI/2);g.fillStyle='#ffc233';g.fillRect(-64,-64,128,128);g.lineWidth=9;g.strokeStyle='#b87400';g.beginPath();g.arc(0,0,57,0,7);g.stroke();g.lineWidth=4;g.strokeStyle='#ffe89a';g.beginPath();g.arc(0,0,46,0,7);g.stroke();g.font='bold 72px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#9a5f00';g.fillText('★',2,5);g.fillStyle='#fff1b0';g.fillText('★',0,2)})});
 function trem(){const g=new T.Group(),c=[0x2b6cb0,0xc0392b,0x3d8b5a][Math.random()*3|0],m=mat(c,{metalness:.6,roughness:.3}),vid=mat(0x14233a,{metalness:.9,roughness:.08}),luz=mat(0xffffff,{emissive:0xffeeaa}),preto=mat(0x1b1d22);
 box(2.2,3,8,m,0,2.05,0,g);const teto=new T.Mesh(new T.CylinderGeometry(1.1,1.1,7.9,24),aco);teto.rotation.x=Math.PI/2;teto.scale.z=.4;teto.position.y=3.55;teto.castShadow=true;g.add(teto);for(const z of[-2,2])box(1.2,.25,1.4,preto,0,4.05,z,g);box(2,.45,7.6,preto,0,.4,0,g);
 for(let z=-3;z<=3;z+=1.5)box(2.24,.9,1.1,vid,0,2.6,z,g);box(2.23,.18,8.02,tenis,0,1.6,0,g);
@@ -79,7 +80,7 @@ function placa(cor,seta){return mat(0xffffff,{map:tex(256,64,g=>{g.fillStyle=cor
 const pBaixa=placa('#d9483b','▲'),pAlta=placa('#e0a000','▼');
 function barra(alta){const g=new T.Group();if(alta){box(2.1,1.5,.2,pAlta,0,1.9,0,g);for(const x of[-1.1,1.1])box(.12,2.7,.12,aco,x,1.35,0,g)}else{for(const x of[-.85,.85]){const l=new T.Mesh(new T.SphereGeometry(.11,12,8),mat(0xffaa00,{emissive:0xff8800}));l.position.set(x,.8,0);g.add(l)}box(2.1,.65,.25,pBaixa,0,.38,0,g);for(const x of[-.9,.9])box(.15,.12,.6,aco,x,.05,0,g)}return g}
 let sem=1;const rnd=()=>(sem=sem*16807%2147483647)/2147483647;
-function gerar(){const livre=rnd()*3|0;for(let f=0;f<3;f++){const x=(f-1)*2.5;if(f!==livre&&rnd()<.65){const k=rnd()*3|0,o=k===0?trem():barra(k===2);o.position.set(x,0,-95);o.userData={k,meio:k?.5:4};S.add(o);obs.push(o)}else if(f===livre)for(let i=0;i<5;i++){const m=new T.Mesh(gm,ouro);m.rotation.x=Math.PI/2;m.position.set(x,1,-91-i*1.6);m.castShadow=true;S.add(m);moedas.push(m)}}}
+function gerar(){const livre=rnd()*3|0;for(let f=0;f<3;f++){const x=(f-1)*2.5;if(f!==livre&&rnd()<.65){const k=rnd()*3|0,o=k===0?trem():barra(k===2);o.position.set(x,0,-95);o.userData={k,meio:k?.5:4};S.add(o);obs.push(o)}else if(f===livre)for(let i=0;i<5;i++){const m=new T.Mesh(gm,[ouro,face,face]);m.rotation.x=Math.PI/2;m.position.set(x,1,-91-i*1.6);m.castShadow=true;S.add(m);moedas.push(m)}}}
 const $=id=>document.getElementById(id);
 function iniciar(){sem=12345;tempo=0;obs.concat(moedas).forEach(o=>S.remove(o));obs=[];moedas=[];faixa=1;P.position.x=0;y=vy=desl=dist=n=0;vel=16;prox=0;vivo=true;$('tela').style.display='none'}
 $('ir').onclick=iniciar;
@@ -88,8 +89,8 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const a={Arr
 let ini;addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
 addEventListener('pointerup',e=>{if(!ini)return;const x=e.clientX-ini[0],v=e.clientY-ini[1];if(Math.max(Math.abs(x),Math.abs(v))>25)acao(Math.abs(x)>Math.abs(v)?(x<0?'e':'d'):(v<0?'c':'b'));ini=null});
 let rec=0,eu='',senha='',tempo=0,envio=0,sb,canal;const fantasmas={};
+function verRec(){$('rec').textContent='Seu recorde: '+rec+' m'}
 async function placar(){const{data}=await sb.rpc('ranking');$('top').replaceChildren(...(data||[]).map(x=>{const i=document.createElement('li');i.textContent=x.nome+': '+x.rec+' m';return i}))}
-  function verRec(){$('rec').textContent='Seu recorde: '+rec+' m'}
 $('entrar').onclick=async()=>{const erro=m=>$('erro').textContent=m;
 if(!window.supabase)return erro('Não carregou a biblioteca. Recarregue a página.');
 if(!window.SUPA_URL||SUPA_URL.startsWith('COLE'))return erro('Falta preencher o config.js.');
@@ -97,14 +98,14 @@ try{sb=sb||supabase.createClient(SUPA_URL,SUPA_KEY);const n=$('nome').value.trim
 const{data,error}=await sb.rpc('entrar',{p_nome:n,p_senha:p});if(error)return erro(error.message);
 eu=n;senha=p;rec=data;verRec();placar();$('login').style.display='none';$('tela').style.display='flex';ouvir()}catch(e){erro('Erro: '+e.message)}};
 function sair(n){S.remove(fantasmas[n]);delete fantasmas[n]}
-function ouvir(){canal=sb.channel('pista').on('broadcast',{event:'p'},({payload:p})=>{if(p.nome===eu)return;if(p.fim){if(fantasmas[p.nome])sair(p.nome);return}
-let f=fantasmas[p.nome];if(!f){f=fantasmas[p.nome]=new T.Group();const m=mat(0x66ddff,{transparent:true,opacity:.5});box(.45,1,.3,m,0,.65,0,f);box(.34,.34,.34,m,0,1.38,0,f);S.add(f)}f.userData={...p,q:Date.now()}}).subscribe();
+function ouvir(){canal=sb.channel('pista',{config:{presence:{key:eu}}}).on('presence',{event:'sync'},()=>{$('online').textContent='Multiplayer – online agora: '+Object.keys(canal.presenceState()).join(', ')}).on('broadcast',{event:'p'},({payload:p})=>{if(p.nome===eu)return;if(p.fim){if(fantasmas[p.nome])sair(p.nome);return}
+let f=fantasmas[p.nome];if(!f){f=fantasmas[p.nome]=new T.Group();const m=mat(0x66ddff,{transparent:true,opacity:.5});box(.45,1,.3,m,0,.65,0,f);box(.34,.34,.34,m,0,1.38,0,f);const et=new T.Sprite(new T.SpriteMaterial({map:tex(256,64,g=>{g.fillStyle='#000a';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText(p.nome,128,44)})}));et.scale.set(1.6,.4,1);et.position.y=2;f.add(et);S.add(f)}f.userData={...p,q:Date.now()}}).subscribe(s=>{if(s==='SUBSCRIBED')canal.track({})});
 setInterval(()=>{for(const n in fantasmas)if(Date.now()-fantasmas[n].userData.q>2000)sair(n);$('on').textContent=Object.values(fantasmas).map(f=>f.userData.nome+': '+(f.userData.d|0)+' m').join('\n')},300)}
 const enviar=o=>canal&&canal.send({type:'broadcast',event:'p',payload:{nome:eu,...o}});
 function fim(){if(!vivo)return;vivo=false;enviar({fim:true});sb.rpc('salvar',{p_nome:eu,p_senha:senha,p_dist:dist|0}).then(placar);rec=Math.max(rec,dist|0);verRec();$('tit').textContent='Você bateu';$('msg').textContent=`${dist|0} m percorridos e ${n} moedas.`;$('ir').textContent='Jogar de novo';$('tela').style.display='flex'}
 const rel=new T.Clock();
 function loop(){requestAnimationFrame(loop);const dt=Math.min(rel.getDelta(),.05);
-if(vivo){t+=dt;vel=Math.min(30,vel+dt*.35);const d=vel*dt;dist+=d;prox-=d;if(prox<=0){gerar();prox=20}
+if(vivo){t+=dt;vel=Math.min(30,vel+dt*.35);const d=(vel+Math.min(12,2*(tempo/60|0)))*dt;dist+=d;prox-=d;if(prox<=0){gerar();prox=20}
 for(const g of corre){g.position.z+=d;if(g.position.z>10)g.position.z-=g.userData.L}
 brita.offset.y+=d/4;for(const[m,l]of muros)m.offset.x-=l*d/4;
 P.position.x+=((faixa-1)*2.5-P.position.x)*Math.min(1,dt*14);
