@@ -89,6 +89,7 @@ let ini;addEventListener('pointerdown',e=>ini=[e.clientX,e.clientY]);
 addEventListener('pointerup',e=>{if(!ini)return;const x=e.clientX-ini[0],v=e.clientY-ini[1];if(Math.max(Math.abs(x),Math.abs(v))>25)acao(Math.abs(x)>Math.abs(v)?(x<0?'e':'d'):(v<0?'c':'b'));ini=null});
 let rec=0,eu='',senha='',tempo=0,envio=0,sb,canal;const fantasmas={};
 async function placar(){const{data}=await sb.rpc('ranking');$('top').replaceChildren(...(data||[]).map(x=>{const i=document.createElement('li');i.textContent=x.nome+': '+x.rec+' m';return i}))}
+  function verRec(){$('rec').textContent='Seu recorde: '+rec+' m'}
 $('entrar').onclick=async()=>{const erro=m=>$('erro').textContent=m;
 if(!window.supabase)return erro('Não carregou a biblioteca. Recarregue a página.');
 if(!window.SUPA_URL||SUPA_URL.startsWith('COLE'))return erro('Falta preencher o config.js.');
