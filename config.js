@@ -1,3 +1,2 @@
-// Cole aqui os dados do seu projeto Supabase
-window.SUPA_URL = 'COLE_A_PROJECT_URL';
-window.SUPA_KEY = 'COLE_A_CHAVE_ANON_OU_PUBLISHABLE';
+window.SUPA_URL = 'https://yrhidozkelrgvvhmyhrb.supabase.co';
+window.SUPA_KEY = 'sb_publishable_im3sSRc25dzhtN5eqh_FTA_QLGmHCOd';
